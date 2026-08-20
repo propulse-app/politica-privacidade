@@ -52,6 +52,22 @@ e **não** `<ul>`. Bullet não muda palavra nenhuma, mas mexer na estrutura de u
 documento aprovado é o tipo de "melhoria" que ninguém consegue provar que foi
 inócua. O que se ganha em estética não paga o que se perde em rastreabilidade.
 
+Os dois scripts estão versionados em `tool/`, para a geração ser reproduzível
+por quem vier depois — e não um passo que só existiu na cabeça de quem publicou:
+
+```bash
+# de dentro de um clone do repo principal (propulse-app/propulse)
+fvm dart run <este-repo>/tool/gerar_politica.dart \
+    lib/pages/privacy/privacy_widget.dart /tmp/politica.txt <este-repo>/index.html
+
+fvm dart run <este-repo>/tool/verificar_politica.dart \
+    /tmp/politica.txt <este-repo>/index.html      # exit 0 = fiel
+```
+
+O verificador também roda contra a **página no ar** — basta baixar o HTML
+servido e passá-lo no lugar do `index.html`. É essa a conferência que vale:
+prova o que o servidor entrega, não o que está no disco.
+
 ## Como atualizar
 
 ⚠️ **Mudou o texto da política no app? Esta página mente até ser regerada.** E a
