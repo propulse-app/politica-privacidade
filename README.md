@@ -52,21 +52,32 @@ e **não** `<ul>`. Bullet não muda palavra nenhuma, mas mexer na estrutura de u
 documento aprovado é o tipo de "melhoria" que ninguém consegue provar que foi
 inócua. O que se ganha em estética não paga o que se perde em rastreabilidade.
 
-Os dois scripts estão versionados em `tool/`, para a geração ser reproduzível
-por quem vier depois — e não um passo que só existiu na cabeça de quem publicou:
+🔑 **As ferramentas moram no repositório principal, não aqui** — junto da fonte
+que elas leem. Uma cópia delas neste repo seria um segundo extrator capaz de
+divergir do primeiro, que é o problema que este desenho existe para evitar.
+
+Em `propulse-app/propulse`:
+
+| Arquivo | Papel |
+|---|---|
+| `tool/politica_texto.dart` | o extrator — 66 blocos `Text()`, na ordem |
+| `tool/gerar_politica.dart` | gera este `index.html` **e** o carimbo `docs/politica_publicada.txt` |
+| `tool/verificar_politica.dart` | round-trip: arranca o texto de volta de um HTML e compara |
+| `test/politica_publicada_test.dart` | recusa deriva entre a fonte e o que foi publicado — **na suíte** |
 
 ```bash
-# de dentro de um clone do repo principal (propulse-app/propulse)
-fvm dart run <este-repo>/tool/gerar_politica.dart \
-    lib/pages/privacy/privacy_widget.dart /tmp/politica.txt <este-repo>/index.html
+# de dentro de um clone do repo principal
+fvm dart run tool/gerar_politica.dart <clone-deste-repo>/index.html
 
-fvm dart run <este-repo>/tool/verificar_politica.dart \
-    /tmp/politica.txt <este-repo>/index.html      # exit 0 = fiel
+# e a conferência que vale — contra o que o SERVIDOR entrega:
+curl -s https://propulse-app.github.io/politica-privacidade/ > /tmp/p.html
+fvm dart run tool/verificar_politica.dart /tmp/p.html      # exit 0 = fiel
 ```
 
-O verificador também roda contra a **página no ar** — basta baixar o HTML
-servido e passá-lo no lugar do `index.html`. É essa a conferência que vale:
-prova o que o servidor entrega, não o que está no disco.
+📌 **O teste cobre o lado de cá; o verificador cobre o de lá.** A suíte roda
+offline e não alcança esta URL — então "o texto do app é o que foi publicado" é
+garantido por teste, e "a página no ar é o que foi publicado" continua sendo
+uma conferência que alguém roda.
 
 ## Como atualizar
 
@@ -79,8 +90,12 @@ ordem importa:
 2. texto alterado **reabre o aval do controlador**;
 3. só então regerar esta página a partir da fonte nova e conferir o round-trip.
 
-Nunca editar o corpo do `index.html` à mão. O cabeçalho, o CSS e o rodapé são
-moldura — esses sim são deste repositório.
+Nunca editar o corpo do `index.html` à mão — nem o carimbo. O cabeçalho, o CSS
+e o rodapé são moldura, e vivem no molde dentro de `tool/gerar_politica.dart`.
+
+📌 **Esquecer de regerar deixou de ser silencioso**: `flutter test` fica
+vermelho no repositório principal com a instrução do que fazer, em vez de a
+loja publicar um documento diferente do que o usuário aceitou.
 
 ## Quem aponta para cá
 
